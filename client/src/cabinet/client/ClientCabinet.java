@@ -14,8 +14,11 @@ public class ClientCabinet {
 
             System.out.println("Classe du stub : " + animal.getClass().getName());
             System.out.println("Proxy dynamique ? " + Proxy.isProxyClass(animal.getClass()));
-            System.out.println("Nom : " + animal.getNom());
             System.out.println("Fiche : " + animal.getDescription());
+            System.out.println("Dossier initial : " + animal.getDossierSuivi());
+
+            animal.setDossierSuivi("Rappel vaccin et bilan articulaire prevu.");
+            System.out.println("Dossier apres mise a jour : " + animal.getDossierSuivi());
         } catch (Exception e) {
             System.err.println("Erreur client : " + e.getMessage());
             e.printStackTrace();

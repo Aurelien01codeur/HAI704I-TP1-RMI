@@ -26,3 +26,17 @@
 ### Vérification (Point de contrôle A)
 - Le client affiche `Classe du stub : jdk.proxy1.$Proxy0`, `Proxy dynamique ? true`, `Nom : Fury` et la description complète.
 - L'exécution de `getDescription()` produit l'affichage côté serveur (`[Serveur] Consultation de : ...`), confirmant que le corps de la méthode s'exécute bien dans la JVM du servant.
+
+## 2. Dossier de suivi et passage de paramètres (A2)
+
+### Conception et mise en œuvre
+- Ajout de `getDossierSuivi()` et `setDossierSuivi(String nouveauDossier)` dans `cabinet.commun.Animal`.
+- Implémentation de la lecture et de la mise à jour du dossier dans `cabinet.serveur.AnimalImpl`, avec journalisation côté serveur.
+- Mise à jour de `cabinet.client.ClientCabinet` pour lire le dossier initial, le modifier à distance puis relire le contenu mis à jour.
+
+### Passage par valeur et par référence en RMI
+- Les chaînes `String` implémentent `Serializable` (et sont immuables) : elles sont sérialisées et transmises **par valeur** (copie) entre les JVM du client et du serveur.
+- Un objet métier non `Remote` passé ou retourné par une méthode distante doit implémenter `Serializable` pour être copié par valeur ; un objet exporté implémentant `Remote` est passé **par référence** via son stub.
+
+### Vérification
+- Exécution croisée `ServeurCabinet` / `ClientCabinet` validant la lecture initiale, la modification distante et la relecture du dossier de suivi de `Fury`.
