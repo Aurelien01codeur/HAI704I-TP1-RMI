@@ -2,16 +2,25 @@ package cabinet.client;
 
 import cabinet.commun.Animal;
 import cabinet.commun.Cabinet;
+import cabinet.commun.ObservateurCabinet;
 import java.lang.reflect.Proxy;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.rmi.server.UnicastRemoteObject;
 
 public class ClientCabinet {
     public static void main(String[] args) {
         String hote = (args.length > 0) ? args[0] : "localhost";
+        ObservateurCabinet observateurLocal = null;
         try {
             Registry registre = LocateRegistry.getRegistry(hote, 1099);
             Cabinet cabinet = (Cabinet) registre.lookup("Cabinet");
+
+            observateurLocal = message ->
+                    System.out.println("[Notification client] " + message);
+            ObservateurCabinet stubObservateur =
+                    (ObservateurCabinet) UnicastRemoteObject.exportObject(observateurLocal, 0);
+            cabinet.abonner(stubObservateur);
 
             System.out.println("Classe du stub cabinet : " + cabinet.getClass().getName());
             System.out.println("Patients initiaux : " + cabinet.listerNomsAnimaux());
@@ -40,6 +49,13 @@ public class ClientCabinet {
         } catch (Exception e) {
             System.err.println("Erreur client : " + e.getMessage());
             e.printStackTrace();
+        } finally {
+            if (observateurLocal != null) {
+                try {
+                    UnicastRemoteObject.unexportObject(observateurLocal, true);
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 }

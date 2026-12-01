@@ -50,3 +50,13 @@
 
 ### Vérification
 - Consultation de `Fury` et `Rio`, ajout distant de `Balthazar`, vérification que l'objet `Animal` retourné est bien un stub dynamique (`Proxy.isProxyClass` à `true`) et mise à jour de son dossier de suivi avec traces côté serveur.
+
+## 4. Alertes et notifications distantes (A4)
+
+### Conception et mise en œuvre
+- Ajout de l'interface distante `cabinet.commun.ObservateurCabinet` (`notifierEvenement`) dans `common` et des méthodes `abonner` et `definirSeuilAlerte` dans `Cabinet`.
+- Mise à jour de `CabinetImpl` pour notifier les observateurs abonnés lors de l'enregistrement d'un patient et émettre une alerte lorsque le seuil de patients est atteint.
+- Exportation d'un observateur côté client dans `ClientCabinet` via `UnicastRemoteObject.exportObject(..., 0)` et abonnement auprès du cabinet.
+
+### Vérification
+- Lors de l'ajout de `Balthazar` (3e patient, atteignant le seuil par défaut de 3), le client reçoit en callback la notification d'enregistrement et l'alerte de seuil atteint, avec nettoyage propre (`unexportObject`) en fin d'exécution.
