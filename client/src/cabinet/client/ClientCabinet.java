@@ -1,6 +1,7 @@
 package cabinet.client;
 
 import cabinet.commun.Animal;
+import cabinet.commun.Cabinet;
 import java.lang.reflect.Proxy;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -10,15 +11,32 @@ public class ClientCabinet {
         String hote = (args.length > 0) ? args[0] : "localhost";
         try {
             Registry registre = LocateRegistry.getRegistry(hote, 1099);
-            Animal animal = (Animal) registre.lookup("Animal");
+            Cabinet cabinet = (Cabinet) registre.lookup("Cabinet");
 
-            System.out.println("Classe du stub : " + animal.getClass().getName());
-            System.out.println("Proxy dynamique ? " + Proxy.isProxyClass(animal.getClass()));
-            System.out.println("Fiche : " + animal.getDescription());
-            System.out.println("Dossier initial : " + animal.getDossierSuivi());
+            System.out.println("Classe du stub cabinet : " + cabinet.getClass().getName());
+            System.out.println("Patients initiaux : " + cabinet.listerNomsAnimaux());
 
-            animal.setDossierSuivi("Rappel vaccin et bilan articulaire prevu.");
-            System.out.println("Dossier apres mise a jour : " + animal.getDossierSuivi());
+            Animal fury = cabinet.rechercherAnimal("Fury");
+            if (fury != null) {
+                System.out.println("Fiche Fury : " + fury.getDescription());
+                System.out.println("Dossier Fury : " + fury.getDossierSuivi());
+            }
+
+            Animal rio = cabinet.rechercherAnimal("Rio");
+            if (rio != null) {
+                System.out.println("Fiche Rio : " + rio.getDescription());
+            }
+
+            cabinet.enregistrerAnimal("Balthazar", "Camille", "Chartreux", "Chat");
+            System.out.println("Patients apres ajout : " + cabinet.listerNomsAnimaux());
+
+            Animal balthazar = cabinet.rechercherAnimal("Balthazar");
+            if (balthazar != null) {
+                System.out.println("Proxy dynamique Balthazar ? " + Proxy.isProxyClass(balthazar.getClass()));
+                System.out.println("Fiche Balthazar : " + balthazar.getDescription());
+                balthazar.setDossierSuivi("Premiere visite : carnet a jour.");
+                System.out.println("Dossier Balthazar : " + balthazar.getDossierSuivi());
+            }
         } catch (Exception e) {
             System.err.println("Erreur client : " + e.getMessage());
             e.printStackTrace();

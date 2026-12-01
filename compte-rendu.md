@@ -40,3 +40,13 @@
 
 ### Vérification
 - Exécution croisée `ServeurCabinet` / `ClientCabinet` validant la lecture initiale, la modification distante et la relecture du dossier de suivi de `Fury`.
+
+## 3. Gestion centralisée du cabinet (A3)
+
+### Conception et mise en œuvre
+- Création de l'interface distante `cabinet.commun.Cabinet` (`rechercherAnimal`, `enregistrerAnimal`, `listerNomsAnimaux`) dans `common`.
+- Implémentation `cabinet.serveur.CabinetImpl` dans `server` gérant la collection des patients (`Fury` et `Rio` au démarrage, puis ajout dynamique comme `Balthazar`) et retournant les stubs `Animal` exportés lors des recherches.
+- Publication du service sous le nom `"Cabinet"` sur le port `1099` dans `ServeurCabinet`, et interrogation depuis `ClientCabinet`.
+
+### Vérification
+- Consultation de `Fury` et `Rio`, ajout distant de `Balthazar`, vérification que l'objet `Animal` retourné est bien un stub dynamique (`Proxy.isProxyClass` à `true`) et mise à jour de son dossier de suivi avec traces côté serveur.
