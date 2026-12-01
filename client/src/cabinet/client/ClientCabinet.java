@@ -2,11 +2,13 @@ package cabinet.client;
 
 import cabinet.commun.Animal;
 import cabinet.commun.Cabinet;
+import cabinet.commun.Espece;
 import cabinet.commun.ObservateurCabinet;
 import java.lang.reflect.Proxy;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.List;
 
 public class ClientCabinet {
     public static void main(String[] args) {
@@ -23,12 +25,24 @@ public class ClientCabinet {
             cabinet.abonner(stubObservateur);
 
             System.out.println("Classe du stub cabinet : " + cabinet.getClass().getName());
-            System.out.println("Patients initiaux : " + cabinet.listerNomsAnimaux());
+            List<String> patientsInitiaux = cabinet.listerNomsAnimaux();
+            System.out.println("Patients initiaux (" + patientsInitiaux.size() + ") : " + patientsInitiaux);
 
             Animal fury = cabinet.rechercherAnimal("Fury");
             if (fury != null) {
                 System.out.println("Fiche Fury : " + fury.getDescription());
-                System.out.println("Dossier Fury : " + fury.getDossierSuivi());
+                Espece especeCopie = fury.getEspece();
+                System.out.println("Espece recue (client) : " + especeCopie
+                        + " | identityHashCode=" + System.identityHashCode(especeCopie));
+
+                especeCopie.setNom("EspeceModifieeLocalement");
+                especeCopie.setDureeVieMoyenne(99);
+                System.out.println("Apres mutation locale (client) : " + especeCopie
+                        + " | identityHashCode=" + System.identityHashCode(especeCopie));
+
+                Espece especeRelue = fury.getEspece();
+                System.out.println("Espece redemandee au serveur : " + especeRelue
+                        + " | identityHashCode=" + System.identityHashCode(especeRelue));
             }
 
             Animal rio = cabinet.rechercherAnimal("Rio");
@@ -36,11 +50,14 @@ public class ClientCabinet {
                 System.out.println("Fiche Rio : " + rio.getDescription());
             }
 
-            cabinet.enregistrerAnimal("Balthazar", "Camille", "Chartreux", "Chat");
-            System.out.println("Patients apres ajout : " + cabinet.listerNomsAnimaux());
+            cabinet.enregistrerAnimal("Balthazar", "Camille", "Chartreux", new Espece("Chat", 15));
+            List<String> patientsApresAjout = cabinet.listerNomsAnimaux();
+            System.out.println("Patients apres ajout (" + patientsApresAjout.size() + ") : " + patientsApresAjout);
 
             Animal balthazar = cabinet.rechercherAnimal("Balthazar");
             if (balthazar != null) {
+                System.out.println("Patient retrouve a distance : " + balthazar.getNom()
+                        + " (maitre : " + balthazar.getNomMaitre() + ")");
                 System.out.println("Proxy dynamique Balthazar ? " + Proxy.isProxyClass(balthazar.getClass()));
                 System.out.println("Fiche Balthazar : " + balthazar.getDescription());
                 balthazar.setDossierSuivi("Premiere visite : carnet a jour.");

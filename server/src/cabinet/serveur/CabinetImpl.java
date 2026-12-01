@@ -2,6 +2,7 @@ package cabinet.serveur;
 
 import cabinet.commun.Animal;
 import cabinet.commun.Cabinet;
+import cabinet.commun.Espece;
 import cabinet.commun.ObservateurCabinet;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -11,26 +12,40 @@ import java.util.List;
 import java.util.Map;
 
 public class CabinetImpl extends UnicastRemoteObject implements Cabinet {
+    private static final int[] SEUILS = {100, 500, 1000};
+
     private final Map<String, Animal> patients = new LinkedHashMap<>();
     private final List<ObservateurCabinet> observateurs = new ArrayList<>();
-    private int seuilAlerte = 3;
 
     public CabinetImpl() throws RemoteException {
         super();
     }
 
-    public synchronized void enregistrerAnimal(String nom, String nomMaitre, String race, String espece)
+    public synchronized void enregistrerAnimal(String nom, String nomMaitre, String race, Espece espece)
             throws RemoteException {
+        int avant = patients.size();
         AnimalImpl nouveau = new AnimalImpl(nom, nomMaitre, race, espece);
         patients.put(nom.toLowerCase(), nouveau);
-        String description = nouveau.getDescription();
-        System.out.println("[Cabinet] Enregistrement de : " + description);
+        int apres = patients.size();
 
-        diffuserNotification("Nouvel animal enregistre : " + description);
-        if (patients.size() >= seuilAlerte) {
-            diffuserNotification("Alerte seuil atteint : " + patients.size()
-                    + " patients enregistres (seuil : " + seuilAlerte + ").");
+        String description = nouveau.getDescription();
+        System.out.println("[Cabinet] Enregistrement de : " + description + " (total : " + apres + ")");
+        verifierFranchissementSeuils(avant, apres);
+    }
+
+    public synchronized boolean supprimerAnimal(String nom) throws RemoteException {
+        if (nom == null) {
+            return false;
         }
+        int avant = patients.size();
+        Animal retire = patients.remove(nom.toLowerCase());
+        if (retire == null) {
+            return false;
+        }
+        int apres = patients.size();
+        System.out.println("[Cabinet] Suppression de : " + nom + " (total : " + apres + ")");
+        verifierFranchissementSeuils(avant, apres);
+        return true;
     }
 
     public synchronized Animal rechercherAnimal(String nom) throws RemoteException {
@@ -57,9 +72,25 @@ public class CabinetImpl extends UnicastRemoteObject implements Cabinet {
         }
     }
 
-    public synchronized void definirSeuilAlerte(int seuil) throws RemoteException {
-        this.seuilAlerte = seuil;
-        System.out.println("[Cabinet] Seuil d'alerte fixe a " + seuil + " patients.");
+    public synchronized void desabonner(ObservateurCabinet observateur) throws RemoteException {
+        if (observateur != null && observateurs.remove(observateur)) {
+            System.out.println("[Cabinet] Observateur desabonne (" + observateurs.size() + " actif(s)).");
+        }
+    }
+
+    private void verifierFranchissementSeuils(int avant, int apres) {
+        if (avant == apres) {
+            return;
+        }
+        for (int seuil : SEUILS) {
+            if (avant < seuil && apres >= seuil) {
+                diffuserNotification("Alerte seuil franchi a la HAUSSE : " + apres
+                        + " patients (seuil : " + seuil + ").");
+            } else if (avant >= seuil && apres < seuil) {
+                diffuserNotification("Alerte seuil franchi a la BAISSE : " + apres
+                        + " patients (seuil : " + seuil + ").");
+            }
+        }
     }
 
     private void diffuserNotification(String message) {

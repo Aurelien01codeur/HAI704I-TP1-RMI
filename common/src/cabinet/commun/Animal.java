@@ -7,7 +7,7 @@ public interface Animal extends Remote {
     String getNom() throws RemoteException;
     String getNomMaitre() throws RemoteException;
     String getRace() throws RemoteException;
-    String getEspece() throws RemoteException;
+    Espece getEspece() throws RemoteException;
     String getDescription() throws RemoteException;
     String getDossierSuivi() throws RemoteException;
     void setDossierSuivi(String nouveauDossier) throws RemoteException;
