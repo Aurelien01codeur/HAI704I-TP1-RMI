@@ -13,13 +13,22 @@ import java.util.List;
 public class ClientCabinet {
     public static void main(String[] args) {
         String hote = (args.length > 0) ? args[0] : "localhost";
+        int port = 1099;
+        if (args.length > 1) {
+            try {
+                port = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                System.err.println("[Argument invalide] Port '" + args[1] + "' incorrect, utilisation du port 1099.");
+            }
+        }
         ObservateurCabinet observateurLocal = null;
         try {
-            Registry registre = LocateRegistry.getRegistry(hote, 1099);
+            Registry registre = LocateRegistry.getRegistry(hote, port);
             Cabinet cabinet = (Cabinet) registre.lookup("Cabinet");
 
             observateurLocal = message ->
                     System.out.println("[Notification client] " + message);
+            // Port 0 : attribution d'un port ephemere pour le rappel serveur -> client
             ObservateurCabinet stubObservateur =
                     (ObservateurCabinet) UnicastRemoteObject.exportObject(observateurLocal, 0);
             cabinet.abonner(stubObservateur);
@@ -67,6 +76,7 @@ public class ClientCabinet {
             System.err.println("Erreur client : " + e.getMessage());
             e.printStackTrace();
         } finally {
+            // Desexporte l'observateur pour liberer le thread RMI avant la fin du main
             if (observateurLocal != null) {
                 try {
                     UnicastRemoteObject.unexportObject(observateurLocal, true);

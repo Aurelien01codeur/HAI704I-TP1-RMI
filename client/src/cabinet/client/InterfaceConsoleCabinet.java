@@ -137,6 +137,7 @@ public class InterfaceConsoleCabinet {
         }
     }
 
+    // Synchronise l'ecriture console avec le thread de reception des alertes RMI
     private synchronized void afficherAlerte(String message) {
         System.out.println("\n>>> [ALERTE] " + message);
         System.out.print("Choix : ");

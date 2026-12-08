@@ -7,6 +7,7 @@ import cabinet.commun.ObservateurCabinet;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,8 @@ public class CabinetImpl extends UnicastRemoteObject implements Cabinet {
     private static final int[] SEUILS = {100, 500, 1000};
 
     private final Map<String, Animal> patients = new LinkedHashMap<>();
-    private final List<ObservateurCabinet> observateurs = new ArrayList<>();
+    // CopyOnWriteArrayList evite ConcurrentModificationException si un client se desabonne pendant un rappel
+    private final List<ObservateurCabinet> observateurs = new CopyOnWriteArrayList<>();
 
     public CabinetImpl() throws RemoteException {
         super();
@@ -25,6 +27,7 @@ public class CabinetImpl extends UnicastRemoteObject implements Cabinet {
             throws RemoteException {
         int avant = patients.size();
         AnimalImpl nouveau = new AnimalImpl(nom, nomMaitre, race, espece);
+        // Cle en minuscules pour une recherche insensible a la casse
         patients.put(nom.toLowerCase(), nouveau);
         int apres = patients.size();
 
@@ -94,6 +97,7 @@ public class CabinetImpl extends UnicastRemoteObject implements Cabinet {
     }
 
     private void diffuserNotification(String message) {
+        // Isole chaque rappel pour eviter de bloquer les autres clients si un stub est mort
         List<ObservateurCabinet> injoignables = new ArrayList<>();
         for (ObservateurCabinet obs : observateurs) {
             try {

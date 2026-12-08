@@ -1,7 +1,6 @@
-out/
-bin/
-target/
+common/out/
+server/out/
+client/out/
+**/target/
 *.class
-*.jar
-*.log
 .DS_Store

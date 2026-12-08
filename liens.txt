@@ -1,2 +1,2 @@
 Depot Git : https://github.com/Aurelien01codeur/HAI704I-TP1-RMI.git
-Video de demonstration : video/demonstration.mp4 (ou URL externe a renseigner ici si hebergee en ligne)
+Video de demonstration (Google Drive) : https://drive.google.com/file/d/1mknMW_U65nwhT758daRu6K9-QbTkawzk/view?usp=sharing

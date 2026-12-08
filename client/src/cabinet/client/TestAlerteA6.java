@@ -11,13 +11,21 @@ import java.util.List;
 public class TestAlerteA6 {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
-            System.err.println("Usage : TestAlerteA6 <observateur-id|pilote> [hote]");
+            System.err.println("Usage : TestAlerteA6 <observateur-id|pilote> [hote] [port]");
             return;
         }
         String mode = args[0];
         String hote = (args.length > 1) ? args[1] : "localhost";
+        int port = 1099;
+        if (args.length > 2) {
+            try {
+                port = Integer.parseInt(args[2]);
+            } catch (NumberFormatException e) {
+                System.err.println("[Argument invalide] Port '" + args[2] + "' incorrect, utilisation du port 1099.");
+            }
+        }
 
-        Registry registre = LocateRegistry.getRegistry(hote, 1099);
+        Registry registre = LocateRegistry.getRegistry(hote, port);
         Cabinet cabinet = (Cabinet) registre.lookup("Cabinet");
 
         if ("pilote".equals(mode)) {

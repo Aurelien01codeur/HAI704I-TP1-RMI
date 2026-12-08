@@ -147,6 +147,7 @@ public class LogiqueCabinetClient {
                         System.out.println("\n[ALERTE CABINET] " + message);
                     }
                 };
+                // Port 0 : port anonyme alloue par le runtime RMI pour recevoir les rappels
                 stubObservateur = (ObservateurCabinet) UnicastRemoteObject.exportObject(observateurExportable, 0);
             }
             cabinet.abonner(stubObservateur);
@@ -183,6 +184,7 @@ public class LogiqueCabinetClient {
             }
             abonne = false;
         }
+        // Libere le thread d'ecoute RMI associe a l'observateur
         if (observateurExportable != null) {
             try {
                 UnicastRemoteObject.unexportObject(observateurExportable, true);
@@ -193,6 +195,7 @@ public class LogiqueCabinetClient {
         }
     }
 
+    // Tente une reconnexion paresseuse si le stub n'est pas encore charge ou apres panne
     private boolean verifierConnexion() {
         if (cabinet == null) {
             System.out.println("[Info] Non connecte au cabinet. Tentative de reconnexion...");
